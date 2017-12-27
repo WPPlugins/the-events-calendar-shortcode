@@ -3,7 +3,7 @@
  Plugin Name: The Events Calendar Shortcode
  Plugin URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode/
  Description: An addon to add shortcode functionality for <a href="http://wordpress.org/plugins/the-events-calendar/">The Events Calendar Plugin by Modern Tribe</a>.
- Version: 1.7.2
+ Version: 1.7.3
  Author: Event Calendar Newsletter
  Author URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode
  Contributors: brianhogg
@@ -38,7 +38,7 @@ class Events_Calendar_Shortcode
 	 *
 	 * @since 1.0.0
 	 */
-	const VERSION = '1.7.2';
+	const VERSION = '1.7.3';
 
 	private $admin_page = null;
 
@@ -266,6 +266,7 @@ class Events_Calendar_Shortcode
 			'order' => $atts['order'],
 			'meta_query' => apply_filters( 'ecs_get_meta_query', array( $atts['meta_date'] ), $atts, $meta_date_date, $meta_date_compare ),
 		), $atts, $meta_date_date, $meta_date_compare ) );
+        $posts = apply_filters( 'ecs_filter_events_after_get', $posts, $atts );
 
 		if ( $posts or apply_filters( 'ecs_always_show', false, $atts ) ) {
 			$output = apply_filters( 'ecs_beginning_output', $output, $posts, $atts );
@@ -275,6 +276,8 @@ class Events_Calendar_Shortcode
 			foreach( (array) $posts as $post_index => $post ) {
 				setup_postdata( $post );
 				$event_output = '';
+				if ( apply_filters( 'ecs_skip_event', false, $atts, $post ) )
+				    continue;
 				$category_slugs = array();
 				$category_list = get_the_terms( $post, 'tribe_events_cat' );
 				$featured_class = ( get_post_meta( get_the_ID(), '_tribe_featured', true ) ? ' ecs-featured-event' : '' );
@@ -283,7 +286,7 @@ class Events_Calendar_Shortcode
 						$category_slugs[] = ' ' . $category->slug . '_ecs_category';
 					}
 				}
-				$event_output .= apply_filters( 'ecs_event_start_tag', '<li class="ecs-event' . implode( '', $category_slugs ) . $featured_class . '">', $atts, $post );
+				$event_output .= apply_filters( 'ecs_event_start_tag', '<li class="ecs-event' . implode( '', $category_slugs ) . $featured_class . apply_filters( 'ecs_event_classes', '', $atts, $post ) . '">', $atts, $post );
 
 				// Put Values into $event_output
 				foreach ( apply_filters( 'ecs_event_contentorder', $atts['contentorder'], $atts, $post ) as $contentorder ) {
@@ -328,7 +331,7 @@ class Events_Calendar_Shortcode
 							break;
 
 						case 'venue':
-							if ( self::isValid( $atts['venue'] ) ) {
+							if ( self::isValid( $atts['venue'] ) and function_exists( 'tribe_has_venue' ) and tribe_has_venue() ) {
 								$event_output .= apply_filters( 'ecs_event_venue_tag_start', '<span class="duration venue">', $atts, $post ) .
 								           apply_filters( 'ecs_event_venue_at_tag_start', '<em> ', $atts, $post ) .
 								           apply_filters( 'ecs_event_venue_at_text', __( 'at', 'the-events-calendar-shortcode' ), $atts, $post ) .
