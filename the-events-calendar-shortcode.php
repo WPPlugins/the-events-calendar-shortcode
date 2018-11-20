@@ -3,7 +3,7 @@
  Plugin Name: The Events Calendar Shortcode
  Plugin URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode/
  Description: An addon to add shortcode functionality for <a href="http://wordpress.org/plugins/the-events-calendar/">The Events Calendar Plugin by Modern Tribe</a>.
- Version: 1.9
+ Version: 1.10
  Author: Event Calendar Newsletter
  Author URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode
  Contributors: brianhogg
@@ -35,6 +35,9 @@ if ( $this_plugin_checks->pass() === false ) {
     return;
 }
 
+include_once dirname( TECS_CORE_PLUGIN_FILE ) . '/includes/ajax-endpoints.php';
+include_once dirname( TECS_CORE_PLUGIN_FILE ) . '/includes/notices/discounts.php';
+
 /**
  * Events calendar shortcode addon main class
  *
@@ -52,7 +55,7 @@ class Events_Calendar_Shortcode
 	 *
 	 * @since 1.0.0
 	 */
-	const VERSION = '1.8';
+	const VERSION = '1.10';
 
 	private $admin_page = null;
 
@@ -72,6 +75,7 @@ class Events_Calendar_Shortcode
 		add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), array( $this, 'add_action_links' ) );
 		add_shortcode( 'ecs-list-events', array( $this, 'ecs_fetch_events' ) );
 		add_filter( 'ecs_ending_output', array( $this, 'add_event_schema_json' ), 10, 3 );
+		add_filter( 'ecs_ending_output', array( $this, 'add_ecs_link' ), 10, 3 );
 		add_action( 'plugins_loaded', array( $this, 'load_languages' ) );
 	} // END __construct()
 
@@ -114,7 +118,7 @@ class Events_Calendar_Shortcode
 
 	public function enqueue() {
 		wp_enqueue_style( 'ecs-admin-css', plugins_url( 'static/ecs-admin.css', __FILE__ ), array(), self::VERSION );
-		wp_enqueue_script( 'ecs-admin-js', plugins_url( 'static/ecs-admin.js', __FILE__ ), array(), self::VERSION );
+		wp_enqueue_script( 'ecs-admin-js', plugins_url( 'static/ecs-admin.min.js', __FILE__ ), array(), self::VERSION );
 	}
 
 	/**
@@ -192,15 +196,18 @@ class Events_Calendar_Shortcode
 
 			foreach ( $atts['cats'] as $cat ) {
 				$atts['event_tax'][] = array(
-					'taxonomy' => 'tribe_events_cat',
-					'field' => 'name',
-					'terms' => $cat,
-				);
-				$atts['event_tax'][] = array(
-					'taxonomy' => 'tribe_events_cat',
-					'field' => 'slug',
-					'terms' => $cat,
-				);
+				    'relation' => 'OR',
+				    array(
+                        'taxonomy' => 'tribe_events_cat',
+                        'field' => 'name',
+                        'terms' => $cat,
+                    ),
+                    array(
+                        'taxonomy' => 'tribe_events_cat',
+                        'field' => 'slug',
+                        'terms' => $cat,
+                    )
+                );
 			}
 		}
 
@@ -271,17 +278,18 @@ class Events_Calendar_Shortcode
 		}
 
 		$atts = apply_filters( 'ecs_atts_pre_query', $atts, $meta_date_date, $meta_date_compare );
-		$posts = tribe_get_events( apply_filters( 'ecs_get_events_args', array(
-			'post_status' => 'publish',
-			'hide_upcoming' => true,
-			'posts_per_page' => $atts['limit'],
-			'tax_query'=> $atts['event_tax'],
-			'meta_key' => ( ( trim( $atts['orderby'] ) and 'title' != $atts['orderby'] ) ? $atts['orderby'] : $atts['key'] ),
-			'orderby' => ( $atts['orderby'] == 'title' ? 'title' : 'meta_value' ),
-			'author' => $atts['author'],
-			'order' => $atts['order'],
-			'meta_query' => apply_filters( 'ecs_get_meta_query', array( $atts['meta_date'] ), $atts, $meta_date_date, $meta_date_compare ),
-		), $atts, $meta_date_date, $meta_date_compare ) );
+		$args = apply_filters( 'ecs_get_events_args', array(
+            'post_status' => 'publish',
+            'hide_upcoming' => true,
+            'posts_per_page' => $atts['limit'],
+            'tax_query'=> $atts['event_tax'],
+            'meta_key' => ( ( trim( $atts['orderby'] ) and 'title' != $atts['orderby'] ) ? $atts['orderby'] : $atts['key'] ),
+            'orderby' => ( $atts['orderby'] == 'title' ? 'title' : 'meta_value' ),
+            'author' => $atts['author'],
+            'order' => $atts['order'],
+            'meta_query' => apply_filters( 'ecs_get_meta_query', array( $atts['meta_date'] ), $atts, $meta_date_date, $meta_date_compare ),
+        ), $atts, $meta_date_date, $meta_date_compare );
+		$posts = tribe_get_events( $args );
         $posts = apply_filters( 'ecs_filter_events_after_get', $posts, $atts );
 
 		if ( $posts or apply_filters( 'ecs_always_show', false, $atts ) ) {
@@ -383,6 +391,17 @@ class Events_Calendar_Shortcode
 
 		wp_reset_postdata();
 
+		return $output;
+	}
+
+	public function add_ecs_link( $output, $posts, $atts ) {
+		$output .= "<!--\n Event listing powered by The Events Calendar Shortcode\n https://eventcalendarnewsletter.com/the-events-calendar-shortcode/ \n-->";
+		if ( ! get_option( 'ecs-show-link', false ) ) {
+			return $output;
+		}
+		$output .= '<p class="ecs-powered-by-link">';
+		$output .= sprintf( esc_html__( 'Event listing powered by %sThe Events Calendar Shortcode%s', 'the-events-calendar-shortcode' ), '<a href="https://eventcalendarnewsletter.com/the-events-calendar-shortcode/?utm_source=footer&utm_campaign=powered-by-link">', '</a>' );
+		$output .= '</p>';
 		return $output;
 	}
 
