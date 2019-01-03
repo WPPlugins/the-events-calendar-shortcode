@@ -1,9 +1,9 @@
 <?php
 /***
- Plugin Name: The Events Calendar Shortcode
+ Plugin Name: The Events Calendar Shortcode & Block
  Plugin URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode/
- Description: An addon to add shortcode functionality for <a href="http://wordpress.org/plugins/the-events-calendar/">The Events Calendar Plugin by Modern Tribe</a>.
- Version: 1.10.1
+ Description: An addon to add shortcode and new editor block functionality for The Events Calendar Plugin by Modern Tribe.
+ Version: 2.0
  Author: Event Calendar Newsletter
  Author URI: https://eventcalendarnewsletter.com/the-events-calendar-shortcode
  Contributors: brianhogg
@@ -22,6 +22,7 @@ if ( !defined( 'ABSPATH' ) ) {
 define( 'TECS_CORE_PLUGIN_FILE', __FILE__ );
 
 include_once dirname( TECS_CORE_PLUGIN_FILE ) . '/includes/wp-requirements.php';
+include_once dirname( TECS_CORE_PLUGIN_FILE ) . '/block/init.php';
 
 // Check plugin requirements before loading plugin.
 $this_plugin_checks = new TECS_WP_Requirements( 'The Events Calendar Shortcode', plugin_basename( TECS_CORE_PLUGIN_FILE ), array(
@@ -55,7 +56,7 @@ class Events_Calendar_Shortcode
 	 *
 	 * @since 1.0.0
 	 */
-	const VERSION = '1.10.1';
+	const VERSION = '2.0';
 
 	private $admin_page = null;
 
@@ -93,9 +94,9 @@ class Events_Calendar_Shortcode
 
 	public function show_tec_not_installed_message() {
 		if ( current_user_can( 'activate_plugins' ) ) {
-			$url = 'plugin-install.php?tab=plugin-information&plugin=the-events-calendar&TB_iframe=true';
+			$url = 'plugin-install.php?s=the+events+calendar&tab=search&type=term';
 			$title = __( 'The Events Calendar', 'tribe-events-ical-importer' );
-			echo '<div class="error"><p>' . sprintf( esc_html( __( 'To begin using %s, please install the latest version of %s%s%s and add an event.', 'the-events-calendar-shortcode' ) ), 'The Events Calendar Shortcode', '<a href="' . esc_url( $url ) . '" class="thickbox" title="' . esc_attr( $title ) . '">', 'The Events Calendar', '</a>' ) . '</p></div>';
+			echo '<div class="error"><p>' . sprintf( esc_html( __( 'To begin using %s, please install the latest version of %s%s%s and add an event.', 'the-events-calendar-shortcode' ) ), 'The Events Calendar Shortcode', '<a href="' . esc_url( admin_url( $url ) ) . '" title="' . esc_attr( $title ) . '">', 'The Events Calendar', '</a>' ) . '</p></div>';
 		}
 	}
 
@@ -104,8 +105,7 @@ class Events_Calendar_Shortcode
 			return;
 		}
 
-		$page_title = esc_html__( 'Shortcode', 'the-events-calendar-shortcode' );
-		$menu_title = esc_html__( 'Shortcode', 'tribe-common' );
+		$page_title = $menu_title = esc_html__( 'Shortcode & Block', 'the-events-calendar-shortcode' );
 		$capability = apply_filters( 'ecs_admin_page_capability', 'install_plugins' );
 
 		$where = Tribe__Settings::instance()->get_parent_slug();
@@ -339,7 +339,7 @@ class Events_Calendar_Shortcode
 
 						case 'excerpt':
 							if ( self::isValid( $atts['excerpt'] ) ) {
-								$excerptLength = is_numeric($atts['excerpt']) ? $atts['excerpt'] : 100;
+								$excerptLength = is_numeric( $atts['excerpt'] ) ? intval( $atts['excerpt'] ) : 100;
 								$event_output .= apply_filters( 'ecs_event_excerpt_tag_start', '<p class="ecs-excerpt">', $atts, $post ) .
 								           apply_filters( 'ecs_event_excerpt', self::get_excerpt( $excerptLength ), $atts, $post, $excerptLength ) .
 								           apply_filters( 'ecs_event_excerpt_tag_end', '</p>', $atts, $post );
@@ -395,6 +395,9 @@ class Events_Calendar_Shortcode
 	}
 
 	public function add_ecs_link( $output, $posts, $atts ) {
+        if ( ! apply_filters( 'ecs_show_upgrades', true ) ) {
+            return $output;
+        }
 		$output .= "<!--\n Event listing powered by The Events Calendar Shortcode\n https://eventcalendarnewsletter.com/the-events-calendar-shortcode/ \n-->";
 		if ( ! get_option( 'ecs-show-link', false ) ) {
 			return $output;
