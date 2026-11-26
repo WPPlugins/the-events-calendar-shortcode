@@ -1,7 +1,5 @@
-import Select from 'react-select';
-
-const { Component } = wp.element;
-
+import { Component } from '@wordpress/element';
+import { SelectControl } from '@wordpress/components';
 class SettingSwitcher extends Component {
 	/**
 	* @param {string} newSetting the selected setting to switch to
@@ -9,15 +7,15 @@ class SettingSwitcher extends Component {
 	handleChange = ( newSetting ) => {
 		const { setting, uid, handleSwitch } = this.props;
 
-		if ( newSetting.value === 'other' ) {
+		if ( newSetting === 'other' ) {
 			// handle switching to a keyValue setting
-			handleSwitch( setting, newSetting.value, 'add' );
+			handleSwitch( setting, newSetting, 'add' );
 		} else if ( setting === 'other' ) {
 			// handle switching from a keyValue setting
-			handleSwitch( setting, newSetting.value, uid );
+			handleSwitch( setting, newSetting, uid );
 		} else {
 			// handle switching between normal setting
-			handleSwitch( setting, newSetting.value );
+			handleSwitch( setting, newSetting );
 		}
 	}
 
@@ -44,12 +42,10 @@ class SettingSwitcher extends Component {
 			return activeSettings.indexOf( option.value ) < 0;
 		} );
 
-		const selectedValue = selectOptions.filter( ( option ) => option.value === setting );
+		const selectedValue = selectOptions.filter( ( option ) => option.value === setting ).pop()?.value;
 
 		return (
-			<Select
-				className={ 'ecs-select' }
-				classNamePrefix={ 'select' }
+			<SelectControl
 				options={ availableOptions }
 				value={ selectedValue }
 				onChange={ this.handleChange }

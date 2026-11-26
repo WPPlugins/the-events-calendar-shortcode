@@ -1,11 +1,11 @@
-import Select from 'react-select';
-
-const { Component, Fragment } = wp.element;
-const { apiFetch } = wp;
+import { Component, Fragment } from '@wordpress/element';
+import { FormTokenField } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import apiFetch from '@wordpress/api-fetch';
 
 /**
-* Setting component for event categories
-*/
+ * Setting component for event categories
+ */
 class CategorySetting extends Component {
 	constructor( props ) {
 		super( props );
@@ -13,6 +13,7 @@ class CategorySetting extends Component {
 		this.state = {
 			selectOptions: [],
 			selectedCats: [],
+			selectValues: [],
 			isLoading: true,
 		};
 	}
@@ -21,26 +22,28 @@ class CategorySetting extends Component {
 	 * Load in event categories from tribe endpoint - CDM
 	 */
 	componentDidMount() {
-		apiFetch( { path: '/tribe/events/v1/categories/' } ).then( ( response ) => {
-			const selectOptions = response.categories.map( ( category ) => {
-				return { value: category.slug, label: category.name };
-			} );
+		apiFetch( { path: '/tribe/events/v1/categories/?per_page=200' } ).then(
+			( response ) => {
+				const selectOptions = response.categories.map( ( category ) => {
+					return { value: category.slug, label: category.name };
+				} );
 
-			const { cat } = this.props.attributes;
-			const catArray = ( typeof cat === 'undefined' ) ? [] : cat.split( ', ' );
-
-			const selectedCats = selectOptions.filter( ( option ) => {
-				if ( catArray.indexOf( option.value ) > -1 ) {
+				const selectValues = selectOptions.map( ( option ) => {
 					return option.value;
-				}
-			} );
+				} );
 
-			this.setState( {
-				selectOptions,
-				selectedCats,
-				isLoading: false,
-			} );
-		} );
+				const { cat } = this.props.attributes;
+				const selectedCats =
+					typeof cat === 'undefined' ? [] : cat.split( ', ' );
+
+				this.setState( {
+					selectOptions,
+					selectedCats,
+					selectValues,
+					isLoading: false,
+				} );
+			}
+		);
 	}
 
 	/**
@@ -49,34 +52,43 @@ class CategorySetting extends Component {
 	 * @param {Array} selectedCats the selected categories
 	 */
 	handleChange = ( selectedCats ) => {
-		const formattedSelection = selectedCats.map( ( category ) => {
-			return category.value;
-		} );
-		const stringSelection = formattedSelection.join( ', ' );
+		const validCats = selectedCats.filter( ( category ) => this.state.selectValues.includes( category ) );
 
-		this.setState( { selectedCats } );
+		const stringSelection = validCats.join( ', ' );
+
+		this.setState( { selectedCats: validCats } );
 		this.props.setAttributes( { cat: stringSelection } );
-	}
+	};
+
+	displayTransform = ( suggestion ) => {
+		return (
+			this.state.selectOptions
+				.filter( ( option ) => option.value === suggestion )
+				.pop()?.label ?? suggestion
+		);
+	};
 
 	/**
 	 * @return {ReactElement} Category Setting
 	 */
 	render() {
 		return (
-			<Fragment>
-				<Select
-					className={ 'ecs-select multi' }
-					classNamePrefix={ 'select' }
-					value={ this.state.selectedCats }
-					onChange={ this.handleChange }
-					options={ this.state.selectOptions }
-					isMulti={ 'true' }
-					isLoading={ this.state.isLoading }
-				/>
-			</Fragment>
+			<FormTokenField
+				label={ __( 'Category', 'the-events-calendar-shortcode' ) }
+				suggestions={ this.state.selectValues }
+				tokenizeOnSpace={ false }
+				displayTransform={ this.displayTransform }
+				onChange={ this.handleChange }
+				disabled={ this.state.isLoading }
+				value={ this.state.selectedCats.filter( Boolean ) }
+				placeholder={ __(
+					'Search Categories',
+					'the-events-calendar-shortcode'
+				) }
+				help=""
+			/>
 		);
 	}
 }
 
 export default CategorySetting;
-

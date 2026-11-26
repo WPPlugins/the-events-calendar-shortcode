@@ -8,9 +8,14 @@ import ThumbnailSetting from '../components/thumbnailSetting';
 import OrderBySetting from '../components/orderBySetting';
 import OrderSetting from '../components/orderSetting';
 import KeyValueSetting from '../components/keyValueSetting';
-import VenueSetting from "../components/venueSetting";
+import VenueSetting from '../components/venueSetting';
+import ContentOrder from '../components/contentOrder';
+import EventDetailsSetting from '../components/eventDetailsSetting';
+import ViewAllSetting from '../components/viewAllSetting';
+import DateKeySetting from '../components/dateKeySetting';
+import MessageSetting from '../components/messageSetting';
 
-const { __ } = wp.i18n;
+import { __ } from '@wordpress/i18n';
 
 const config = {
 	design: {
@@ -21,16 +26,17 @@ const config = {
 	limit: {
 		component: LimitSetting,
 		label: __( 'Number of Events', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Display', 'the-events-calendar-shortcode' ),
 		removable: false,
 	},
-	cat: {
-		component: CategorySetting,
-		label: __( 'Category', 'the-events-calendar-shortcode' ),
+	eventdetails: {
+		component: EventDetailsSetting,
+		label: __( 'Show Date', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
-	month: {
-		component: MonthSetting,
-		label: __( 'Month', 'the-events-calendar-shortcode' ),
+	thumb: {
+		component: ThumbnailSetting,
+		label: __( 'Thumbnail', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
 	excerpt: {
@@ -38,14 +44,43 @@ const config = {
 		label: __( 'Excerpt (Short Description)', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
-    thumb: {
-        component: ThumbnailSetting,
-        label: __( 'Thumbnail', 'the-events-calendar-shortcode' ),
-        removable: true,
-    },
 	venue: {
 		component: VenueSetting,
 		label: __( 'Venue', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	contentorder: {
+		component: ContentOrder,
+		label: __( 'Content Order', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Content Order', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	orderby: {
+		component: OrderBySetting,
+		label: __( 'Order By', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Ordering & Pagination', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	order: {
+		component: OrderSetting,
+		label: __( 'Order', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	viewall: {
+		component: ViewAllSetting,
+		label: __( 'View All', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	cat: {
+		component: CategorySetting,
+		label: __( 'Category', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Event Filters', 'the-events-calendar-shortcode' ),
+		removable: true,
+	},
+	month: {
+		component: MonthSetting,
+		label: __( 'Month', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Date Filters', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
 	past: {
@@ -53,14 +88,15 @@ const config = {
 		label: __( 'Past Events', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
-	orderby: {
-		component: OrderBySetting,
-		label: __( 'Order By', 'the-events-calendar-shortcode' ),
+	datekey: {
+		component: DateKeySetting,
+		label: __( 'Date Key', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
-	order: {
-		component: OrderSetting,
-		label: __( 'Order', 'the-events-calendar-shortcode' ),
+	message: {
+		component: MessageSetting,
+		label: __( 'No Events Message', 'the-events-calendar-shortcode' ),
+		sectionLabel: __( 'Advanced / Other', 'the-events-calendar-shortcode' ),
 		removable: true,
 	},
 	other: {

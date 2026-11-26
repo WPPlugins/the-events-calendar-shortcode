@@ -1,49 +1,18 @@
-import Select from 'react-select';
+import { SelectControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 
-const { Component, Fragment } = wp.element;
-const { __ } = wp.i18n;
+export default function OrderSetting( { attributes, setAttributes } ) {
+	const orderOptions = [
+		{ label: __( 'Ascending', 'the-events-calendar-shortcode' ), value: 'ASC' },
+		{ label: __( 'Descending', 'the-events-calendar-shortcode' ), value: 'DESC' },
+	];
 
-class OrderSetting extends Component {
-	/**
-	 * Handle selection change
-	 *
-	 * @param {Array} selectedOrder the selected categories
-	 */
-	handleChange = ( selectedOrder ) => {
-		this.props.setAttributes( { order: selectedOrder.value } );
-	}
-
-	/**
-	 * @return {ReactElement} Order Setting
-	 */
-	render() {
-		const { order } = this.props.attributes;
-
-		const orderOptions = [
-			{
-				label: __( 'Ascending', 'the-events-calendar-shortcode' ),
-				value: 'ASC',
-			},
-			{
-				label: __( 'Descending', 'the-events-calendar-shortcode' ),
-				value: 'DESC',
-			},
-        ];
-        const selectedOrder = orderOptions.filter( ( option ) => option.value === order );
-
-        return (
-			<Fragment>
-				<Select
-					className={ 'ecs-select' }
-					classNamePrefix={ 'select' }
-					value={ selectedOrder }
-					onChange={ this.handleChange }
-					options={ orderOptions }
-				/>
-			</Fragment>
-		);
-	}
+	return (
+		<SelectControl
+			label={ __( 'Order', 'the-events-calendar-shortcode' ) }
+			value={ attributes.order }
+			onChange={ ( value ) => setAttributes( { order: value } ) }
+			options={ orderOptions }
+		/>
+	);
 }
-
-export default OrderSetting;
-

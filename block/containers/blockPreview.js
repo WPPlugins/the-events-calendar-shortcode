@@ -1,22 +1,12 @@
-const { Component, Fragment } = wp.element;
-const { ServerSideRender, withFilters } = wp.components;
+import ServerSideRender from '@wordpress/server-side-render';
 
-class BlockPreview extends Component {
-	/**
-	* @return {ReactElement} The block preview
-	*/
-	render() {
-		const { attributes } = this.props;
-
-		return (
-			<Fragment>
-				<ServerSideRender
-					block={ 'events-calendar-shortcode/block' }
-					attributes={ attributes }
-				/>
-			</Fragment>
-		);
-	}
+export default function BlockPreview( { attributes } ) {
+	return (
+		<div className="ecs-block-preview">
+			<ServerSideRender
+				block={ 'events-calendar-shortcode/block' }
+				attributes={ attributes }
+			/>
+		</div>
+	);
 }
-
-export default withFilters( 'ecs.blockPreview' )( BlockPreview );

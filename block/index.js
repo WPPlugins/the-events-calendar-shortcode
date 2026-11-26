@@ -2,11 +2,13 @@ import settingsConfig from './config/settings';
 import logo from './config/svg';
 import Block from './containers/block';
 
-const { __ } = wp.i18n;
-const { applyFilters } = wp.hooks;
-const {	registerBlockType } = wp.blocks;
+import { __ } from '@wordpress/i18n';
+import { applyFilters } from '@wordpress/hooks';
+import { registerBlockType } from '@wordpress/blocks';
+import { useBlockProps } from '@wordpress/block-editor';
 
 registerBlockType( 'events-calendar-shortcode/block', {
+	apiVersion: 3,
 	title: __( 'The Events Calendar Block', 'the-events-calendar-shortcode' ),
 	description: __( 'Display your events from The Events Calendar', 'the-events-calendar-shortcode' ),
 	icon: logo,
@@ -17,10 +19,12 @@ registerBlockType( 'events-calendar-shortcode/block', {
 
 	edit: ( props ) => {
 		return (
-			<Block
-				settingsConfig={ applyFilters( 'ecs.settingsConfig', settingsConfig ) }
-				{ ...props }
-			/>
+			<div { ...useBlockProps() }>
+				<Block
+					settingsConfig={ applyFilters( 'ecs.settingsConfig', settingsConfig ) }
+					{ ...props }
+				/>
+			</div>
 		);
 	},
 

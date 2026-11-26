@@ -1,7 +1,6 @@
-import Select from 'react-select';
-
-const { Component } = wp.element;
-const { __ } = wp.i18n;
+import { Component } from '@wordpress/element';
+import { SelectControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 
 class SettingSelector extends Component {
 	/**
@@ -10,12 +9,12 @@ class SettingSelector extends Component {
 	handleChange = ( newSetting ) => {
 		const { handleSelect } = this.props;
 
-		if ( newSetting.value === 'other' ) {
+		if ( newSetting === 'other' ) {
 			// handle keyValue setting
-			handleSelect( newSetting.value, true );
+			handleSelect( newSetting, true );
 		} else {
 			// handle new normal setting
-			handleSelect( newSetting.value );
+			handleSelect( newSetting );
 		}
 	}
 
@@ -34,7 +33,7 @@ class SettingSelector extends Component {
 		} );
 
 		// add default option
-		selectOptions.push( {
+		selectOptions.unshift( {
 			value: 'new-setting',
 			label: __( 'Choose another option', 'the-events-calendar-shortcode' ),
 			isDisabled: true,
@@ -46,13 +45,13 @@ class SettingSelector extends Component {
 		} );
 
 		return (
-			<Select
+			<SelectControl
 				className={ 'ecs-select' }
-				classNamePrefix={ 'select' }
 				options={ availableOptions }
 				value={ {
 					value: 'new-setting',
 					label: __( 'Choose another option', 'the-events-calendar-shortcode' ),
+					isDisabled: true,
 				} }
 				onChange={ this.handleChange }
 			/>
